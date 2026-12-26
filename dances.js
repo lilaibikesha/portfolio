@@ -1,12 +1,12 @@
-// The dance shelf: click a dance to open it, watch the video if there is one, and tap along with the beat.
+// My ten dances: click a dance to open it, watch the video if there is one, and tap along with the beat.
 (() => {
   const $ = (id) => document.getElementById(id);
-  const books = [...document.querySelectorAll('.shelf button')];
-  const box = $('book'), film = $('film'), cover = $('cover'), beats = $('beats'), say = $('say'), play = $('play');
+  const dances = [...document.querySelectorAll('.dances button')];
+  const box = $('dance'), film = $('film'), cover = $('cover'), beats = $('beats'), say = $('say'), play = $('play');
   let at = 0, ctx = null, timer = 0, frame = 0, next = 0, count = 0, queue = [], past = [];
 
   const name = (b) => b.querySelector('strong').textContent;
-  const step = () => 60 / (books[at].dataset.bars * books[at].dataset.beats);
+  const step = () => 60 / (dances[at].dataset.bars * dances[at].dataset.beats);
 
   function sound(time, first) {
     const o = ctx.createOscillator(), g = ctx.createGain();
@@ -22,7 +22,7 @@
 
   function schedule() {
     while (next < ctx.currentTime + 0.15) {
-      const beat = count++ % books[at].dataset.beats;
+      const beat = count++ % dances[at].dataset.beats;
       sound(next, beat === 0);
       queue.push({ time: next, beat });
       past = [...past.slice(-5), next];
@@ -53,6 +53,7 @@
     ctx?.suspend();
     [...beats.children].forEach((dot) => dot.classList.remove('on'));
     play.textContent = 'Play the beat';
+    box.classList.remove('dancing');
     say.textContent = '';
   }
 
@@ -66,7 +67,9 @@
     timer = setInterval(schedule, 25);
     draw();
     play.textContent = 'Stop';
-    say.textContent = cover.hidden ? '' : 'Now tap the cover on the beat.';
+    box.classList.add('dancing');
+    box.style.setProperty('--bar', `${step() * 2}s`);
+    say.textContent = cover.hidden ? '' : 'Now tap the dancer on the beat.';
   }
 
   function tap() {
@@ -78,16 +81,16 @@
 
   function show(i) {
     stop();
-    at = (i + books.length) % books.length;
-    const b = books[at], d = b.dataset;
+    at = (i + dances.length) % dances.length;
+    const b = dances[at], d = b.dataset;
     box.style.cssText = `--bg:${getComputedStyle(b).getPropertyValue('--bg')};--ink:${getComputedStyle(b).getPropertyValue('--ink')}`;
-    $('book-name').textContent = name(b);
-    $('book-meta').textContent = `${b.querySelector('span').textContent} · ${d.range} bars a minute`;
-    $('book-about').textContent = d.about;
+    $('dance-name').textContent = name(b);
+    $('dance-meta').textContent = `${d.meta} · ${d.range} bars a minute`;
+    $('dance-about').textContent = d.about;
     cover.replaceChildren(b.querySelector('svg').cloneNode(true));
     beats.replaceChildren(...Array.from({ length: +d.beats }, (_, n) => Object.assign(document.createElement('i'), { textContent: n + 1 })));
-    $('prev').querySelector('span').textContent = name(books[(at + books.length - 1) % books.length]);
-    $('next').querySelector('span').textContent = name(books[(at + 1) % books.length]);
+    $('prev').querySelector('span').textContent = name(dances[(at + dances.length - 1) % dances.length]);
+    $('next').querySelector('span').textContent = name(dances[(at + 1) % dances.length]);
     const has = !!d.video;
     box.classList.toggle('has-video', has);
     film.hidden = !has;
@@ -99,7 +102,7 @@
     history.replaceState(null, '', `#${d.id}`);
   }
 
-  books.forEach((b, i) => b.addEventListener('click', () => show(i)));
+  dances.forEach((b, i) => b.addEventListener('click', () => show(i)));
   play.addEventListener('click', () => (timer ? stop() : start()));
   cover.addEventListener('pointerdown', (e) => { if (e.button === 0) tap(); });
   cover.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); tap(); } });
@@ -113,9 +116,9 @@
     if (e.key === 'ArrowLeft') show(at - 1);
     if (e.key === 'ArrowRight') show(at + 1);
   });
-  box.addEventListener('close', () => { stop(); film.pause(); history.replaceState(null, '', location.pathname); books[at].focus(); });
+  box.addEventListener('close', () => { stop(); film.pause(); history.replaceState(null, '', location.pathname); dances[at].focus(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && timer) stop(); });
 
-  const linked = books.findIndex((b) => `#${b.dataset.id}` === location.hash);
+  const linked = dances.findIndex((b) => `#${b.dataset.id}` === location.hash);
   if (linked >= 0) show(linked);
 })();

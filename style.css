@@ -28,29 +28,33 @@ a:focus-visible { outline: 2px solid #b8336a; outline-offset: 3px; border-radius
 .links { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; }
 .links a { padding: .2rem 0; }
 
-/* Dance shelf */
-.wide { max-width: 58rem; }
+/* My ten dances */
+.wide { max-width: 60rem; }
 .wide .lead { color: var(--muted); max-width: 34rem; }
-.shelf { list-style: none; margin: 2.6rem 0 3rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.2rem, 1fr)); gap: 2.4rem 1.6rem; justify-items: center; }
-.shelf button { font: inherit; border: 0; cursor: pointer; width: 8rem; height: 11.5rem; padding: .7rem .5rem .8rem .9rem; display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--bg); color: var(--ink); border-left: 7px solid color-mix(in srgb, var(--ink) 45%, var(--bg)); border-radius: 3px 7px 7px 3px; box-shadow: 0 10px 20px -10px rgba(60, 30, 45, .45); transform: rotate(var(--r)); transition: transform .3s ease; }
-.shelf button:hover, .shelf button:focus-visible { transform: rotate(0) translateY(-6px); }
-.shelf svg { width: 5.6rem; flex: 1; min-height: 0; }
-.shelf button { position: relative; }
-.shelf button:not([data-video=""])::after { content: ""; position: absolute; top: .6rem; right: .6rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--ink); }
-.shelf button:not([data-video=""])::before { content: ""; position: absolute; z-index: 1; top: 1.02rem; right: 1.06rem; border: solid transparent; border-width: .33rem 0 .33rem .52rem; border-left-color: var(--bg); }
-.shelf strong { font-weight: 700; line-height: 1.2; }
-.shelf span { font-size: .78rem; }
+.dances { list-style: none; margin: 0 0 2.4rem; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem 0; }
+.dances li { width: 20%; }
+.dances button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; display: block; width: 100%; padding: .6rem .3rem; border-radius: 18px; text-align: center; }
+.dances strong { display: inline-flex; align-items: center; gap: .45rem; font-weight: 600; line-height: 1.25; margin-top: .5rem; }
+.dances button:not([data-video=""]) strong::before { content: ""; flex: none; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M8 6l6.500 4L8 14z' fill='%23fff'/%3E%3C/svg%3E") center / 100%; }
+.dances button:hover strong, .dances button:focus-visible strong { color: var(--ink); }
+.dancer { display: block; width: 100%; overflow: visible; transform-origin: 50% 96%; transition: transform .45s ease; }
+.dances button:hover .dancer, .dances button:focus-visible .dancer { transform: translateY(-5px) rotate(-1.5deg) scale(1.04); }
+.sway { transform-box: fill-box; transform-origin: 50% 0; }
+.dances button:hover .sway, .dances button:focus-visible .sway { animation: sway 1.5s ease-in-out infinite; }
+.dancing .sway { animation: sway var(--bar, 1.4s) ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: skewX(0); } 25% { transform: skewX(-6deg); } 75% { transform: skewX(6deg); } }
+
 button:focus-visible { outline: 2px solid #b8336a; outline-offset: 3px; }
 
 /* An open dance */
-dialog { width: min(44rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; padding: 0; border: 0; border-radius: 6px 16px 16px 6px; background: #fffdfd; color: var(--text); box-shadow: 0 30px 60px -20px rgba(60, 30, 45, .5); }
+dialog { width: min(44rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; padding: 0; border: 0; border-radius: 20px; background: #fffdfd; color: var(--text); box-shadow: 0 30px 60px -20px rgba(60, 30, 45, .5); }
 dialog[open] { display: grid; grid-template-columns: 5fr 6fr; animation: open .3s ease; }
 dialog::backdrop { background: rgba(75, 40, 58, .35); }
-@keyframes open { from { opacity: 0; transform: translateY(14px) rotate(-1.5deg); } }
+@keyframes open { from { opacity: 0; transform: translateY(14px); } }
 dialog button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-dialog .tap { display: grid; place-items: center; min-height: 21rem; background: var(--bg); color: var(--ink); border-left: 10px solid color-mix(in srgb, var(--ink) 45%, var(--bg)); touch-action: manipulation; }
+dialog .tap { display: grid; place-items: center; min-height: 21rem; background: var(--bg); color: var(--ink); touch-action: manipulation; }
 dialog .tap:focus-visible { outline-offset: -6px; outline-color: var(--ink); }
-dialog .tap svg { width: 62%; overflow: visible; }
+dialog .tap svg { width: 84%; }
 .page { position: relative; padding: 2.2rem 1.8rem 1.4rem; display: flex; flex-direction: column; align-items: flex-start; }
 .page h2 { font-size: 1.6rem; font-weight: 400; line-height: 1.25; margin: 0 2rem .1rem 0; }
 .close { position: absolute; top: .7rem; right: .7rem; width: 2.75rem; height: 2.75rem; font-size: 1.5rem !important; line-height: 1; border-radius: 50%; }
@@ -66,6 +70,6 @@ dialog .play { background: var(--bg); color: var(--ink); font-weight: 700; paddi
 #film[hidden], .tap[hidden] { display: none !important; }
 .has-video[open] { width: fit-content; max-width: calc(100vw - 2rem); grid-template-columns: auto minmax(0, 20rem); }
 .has-video .say { display: none; }
-@media (max-width: 38rem) { dialog[open], .has-video[open] { grid-template-columns: 1fr; } .has-video[open] { width: calc(100vw - 2rem); } #film { width: 100%; height: 50dvh; aspect-ratio: auto; object-fit: contain; } dialog .tap { min-height: 13rem; } dialog .tap svg { width: 9rem; } .page { padding: 1.4rem 1.3rem 1rem; } }
-@media (max-width: 24rem) { .shelf { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 38rem) { dialog[open], .has-video[open] { grid-template-columns: 1fr; } .has-video[open] { width: calc(100vw - 2rem); } #film { width: 100%; height: 50dvh; aspect-ratio: auto; object-fit: contain; } dialog .tap { min-height: 13rem; } dialog .tap svg { width: 13rem; } .page { padding: 1.4rem 1.3rem 1rem; } }
+@media (max-width: 38rem) { .dances li { width: 33.33%; } .dances strong { font-size: .92rem; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
