@@ -93,7 +93,7 @@
     film.hidden = !has;
     cover.hidden = has;
     film.pause();
-    if (has) { film.src = d.video; film.setAttribute('aria-label', `${name(b)} video`); } else { film.removeAttribute('src'); film.load(); }
+    if (has) { film.poster = d.video.replace(".mp4", ".jpg"); film.src = d.video; film.setAttribute('aria-label', `${name(b)} video`); } else { film.removeAttribute('src'); film.removeAttribute('poster'); film.load(); }
     if (!box.open) box.showModal();
     if (has) film.play().catch(() => {});
     history.replaceState(null, '', `#${d.id}`);

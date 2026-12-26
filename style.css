@@ -35,6 +35,9 @@ a:focus-visible { outline: 2px solid #b8336a; outline-offset: 3px; border-radius
 .shelf button { font: inherit; border: 0; cursor: pointer; width: 8rem; height: 11.5rem; padding: .7rem .5rem .8rem .9rem; display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--bg); color: var(--ink); border-left: 7px solid color-mix(in srgb, var(--ink) 45%, var(--bg)); border-radius: 3px 7px 7px 3px; box-shadow: 0 10px 20px -10px rgba(60, 30, 45, .45); transform: rotate(var(--r)); transition: transform .3s ease; }
 .shelf button:hover, .shelf button:focus-visible { transform: rotate(0) translateY(-6px); }
 .shelf svg { width: 5.6rem; flex: 1; min-height: 0; }
+.shelf button { position: relative; }
+.shelf button:not([data-video=""])::after { content: ""; position: absolute; top: .6rem; right: .6rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--ink); }
+.shelf button:not([data-video=""])::before { content: ""; position: absolute; z-index: 1; top: 1.02rem; right: 1.06rem; border: solid transparent; border-width: .33rem 0 .33rem .52rem; border-left-color: var(--bg); }
 .shelf strong { font-weight: 700; line-height: 1.2; }
 .shelf span { font-size: .78rem; }
 button:focus-visible { outline: 2px solid #b8336a; outline-offset: 3px; }
@@ -59,11 +62,10 @@ dialog .play { background: var(--bg); color: var(--ink); font-weight: 700; paddi
 .say { min-height: 1.65em; margin: .7rem 0 1rem; color: var(--muted); }
 .turn { display: flex; justify-content: space-between; width: 100%; margin-top: auto; }
 .turn button { padding: .4rem .5rem; min-height: 2.75rem; border-radius: 10px; }
-#film { grid-column: 1 / -1; display: block; width: 100%; max-height: 54dvh; background: #1d1218; }
+#film { display: block; height: min(76dvh, 40rem); aspect-ratio: 9 / 16; background: #1d1218; }
 #film[hidden], .tap[hidden] { display: none !important; }
-.has-video .page { grid-column: 1 / -1; padding-top: 1.2rem; }
-.has-video .drum { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.4rem; }
+.has-video[open] { width: fit-content; max-width: calc(100vw - 2rem); grid-template-columns: auto minmax(0, 20rem); }
 .has-video .say { display: none; }
-@media (max-width: 38rem) { dialog[open] { grid-template-columns: 1fr; } dialog .tap { min-height: 13rem; } dialog .tap svg { width: 9rem; } .page { padding: 1.4rem 1.3rem 1rem; } }
+@media (max-width: 38rem) { dialog[open], .has-video[open] { grid-template-columns: 1fr; } .has-video[open] { width: calc(100vw - 2rem); } #film { width: 100%; height: 50dvh; aspect-ratio: auto; object-fit: contain; } dialog .tap { min-height: 13rem; } dialog .tap svg { width: 9rem; } .page { padding: 1.4rem 1.3rem 1rem; } }
 @media (max-width: 24rem) { .shelf { grid-template-columns: repeat(2, 1fr); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
