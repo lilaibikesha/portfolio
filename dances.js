@@ -1,0 +1,121 @@
+// The dance shelf: click a dance to open it, watch the video if there is one, and tap along with the beat.
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const books = [...document.querySelectorAll('.shelf button')];
+  const box = $('book'), film = $('film'), cover = $('cover'), beats = $('beats'), say = $('say'), play = $('play');
+  let at = 0, ctx = null, timer = 0, frame = 0, next = 0, count = 0, queue = [], past = [];
+
+  const name = (b) => b.querySelector('strong').textContent;
+  const step = () => 60 / (books[at].dataset.bars * books[at].dataset.beats);
+
+  function sound(time, first) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.value = first ? 262 : 523;
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.exponentialRampToValueAtTime(first ? 0.45 : 0.16, time + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.16);
+    o.connect(g).connect(ctx.destination);
+    o.start(time);
+    o.stop(time + 0.18);
+  }
+
+  function schedule() {
+    while (next < ctx.currentTime + 0.15) {
+      const beat = count++ % books[at].dataset.beats;
+      sound(next, beat === 0);
+      queue.push({ time: next, beat });
+      past = [...past.slice(-5), next];
+      next += step();
+    }
+  }
+
+  function draw() {
+    const now = ctx.currentTime - (ctx.outputLatency || 0);
+    while (queue.length && queue[0].time <= now) {
+      const { beat } = queue.shift();
+      [...beats.children].forEach((dot, i) => dot.classList.toggle('on', i === beat));
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        cover.firstElementChild?.animate(
+          [{ transform: `scale(${beat ? 1.05 : 1.14})` }, { transform: 'scale(1)' }],
+          { duration: Math.min(320, step() * 900), easing: 'ease-out' });
+      }
+    }
+    frame = requestAnimationFrame(draw);
+  }
+
+  function stop() {
+    clearInterval(timer);
+    cancelAnimationFrame(frame);
+    timer = 0;
+    queue = [];
+    past = [];
+    ctx?.suspend();
+    [...beats.children].forEach((dot) => dot.classList.remove('on'));
+    play.textContent = 'Play the beat';
+    say.textContent = '';
+  }
+
+  async function start() {
+    film.pause();
+    ctx ||= new AudioContext();
+    await ctx.resume();
+    if (timer || !box.open) return;
+    count = 0;
+    next = ctx.currentTime + 0.1;
+    timer = setInterval(schedule, 25);
+    draw();
+    play.textContent = 'Stop';
+    say.textContent = cover.hidden ? '' : 'Now tap the cover on the beat.';
+  }
+
+  function tap() {
+    if (!timer) return start();
+    const now = ctx.currentTime - (ctx.outputLatency || 0);
+    const off = [...past, next].map((t) => now - t).sort((a, b) => Math.abs(a) - Math.abs(b))[0];
+    say.textContent = Math.abs(off) <= Math.min(0.09, step() * 0.25) ? 'Right on the beat!' : off < 0 ? 'A little early.' : 'A little late.';
+  }
+
+  function show(i) {
+    stop();
+    at = (i + books.length) % books.length;
+    const b = books[at], d = b.dataset;
+    box.style.cssText = `--bg:${getComputedStyle(b).getPropertyValue('--bg')};--ink:${getComputedStyle(b).getPropertyValue('--ink')}`;
+    $('book-name').textContent = name(b);
+    $('book-meta').textContent = `${b.querySelector('span').textContent} · ${d.range} bars a minute`;
+    $('book-about').textContent = d.about;
+    cover.replaceChildren(b.querySelector('svg').cloneNode(true));
+    beats.replaceChildren(...Array.from({ length: +d.beats }, (_, n) => Object.assign(document.createElement('i'), { textContent: n + 1 })));
+    $('prev').querySelector('span').textContent = name(books[(at + books.length - 1) % books.length]);
+    $('next').querySelector('span').textContent = name(books[(at + 1) % books.length]);
+    const has = !!d.video;
+    box.classList.toggle('has-video', has);
+    film.hidden = !has;
+    cover.hidden = has;
+    film.pause();
+    if (has) { film.src = d.video; film.setAttribute('aria-label', `${name(b)} video`); } else { film.removeAttribute('src'); film.load(); }
+    if (!box.open) box.showModal();
+    if (has) film.play().catch(() => {});
+    history.replaceState(null, '', `#${d.id}`);
+  }
+
+  books.forEach((b, i) => b.addEventListener('click', () => show(i)));
+  play.addEventListener('click', () => (timer ? stop() : start()));
+  cover.addEventListener('pointerdown', (e) => { if (e.button === 0) tap(); });
+  cover.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); tap(); } });
+  film.addEventListener('play', stop);
+  $('prev').addEventListener('click', () => show(at - 1));
+  $('next').addEventListener('click', () => show(at + 1));
+  $('close').addEventListener('click', () => box.close());
+  box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+  box.addEventListener('keydown', (e) => {
+    if (e.target === film) return;
+    if (e.key === 'ArrowLeft') show(at - 1);
+    if (e.key === 'ArrowRight') show(at + 1);
+  });
+  box.addEventListener('close', () => { stop(); film.pause(); history.replaceState(null, '', location.pathname); books[at].focus(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && timer) stop(); });
+
+  const linked = books.findIndex((b) => `#${b.dataset.id}` === location.hash);
+  if (linked >= 0) show(linked);
+})();
