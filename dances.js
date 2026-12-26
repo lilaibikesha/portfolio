@@ -2,8 +2,8 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const dances = [...document.querySelectorAll('.dances button')];
-  const box = $('dance'), film = $('film'), cover = $('cover'), beats = $('beats'), say = $('say'), play = $('play');
-  let at = 0, ctx = null, timer = 0, frame = 0, next = 0, count = 0, queue = [], past = [];
+  const box = $('dance'), film = $('film'), cover = $('cover'), beats = $('beats'), say = $('say'), play = $('play'), tube = $('tube'), credit = $('credit');
+  let at = 0, ctx = null, timer = 0, frame = 0, next = 0, count = 0, queue = [], past = [], played = false;
 
   const name = (b) => b.querySelector('strong').textContent;
   const step = () => 60 / (dances[at].dataset.bars * dances[at].dataset.beats);
@@ -58,7 +58,7 @@
   }
 
   async function start() {
-    film.pause();
+    quiet();
     ctx ||= new AudioContext();
     await ctx.resume();
     if (timer || !box.open) return;
@@ -79,6 +79,21 @@
     say.textContent = Math.abs(off) <= Math.min(0.09, step() * 0.25) ? 'Right on the beat!' : off < 0 ? 'A little early.' : 'A little late.';
   }
 
+  // YouTube videos play in their own player, so we talk to it by message.
+  const tell = (msg) => tube.firstElementChild?.contentWindow?.postMessage(JSON.stringify(msg), 'https://www.youtube-nocookie.com');
+  const quiet = () => { film.pause(); tell({ event: 'command', func: 'pauseVideo', args: [] }); };
+
+  function youtube(id, title, from = 0) {
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&loop=1&playlist=${id}&start=${from}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+    f.title = title;
+    f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.addEventListener('load', () => tell({ event: 'listening' }));
+    return f;
+  }
+
   function show(i) {
     stop();
     at = (i + dances.length) % dances.length;
@@ -91,14 +106,19 @@
     beats.replaceChildren(...Array.from({ length: +d.beats }, (_, n) => Object.assign(document.createElement('i'), { textContent: n + 1 })));
     $('prev').querySelector('span').textContent = name(dances[(at + dances.length - 1) % dances.length]);
     $('next').querySelector('span').textContent = name(dances[(at + 1) % dances.length]);
-    const has = !!d.video;
-    box.classList.toggle('has-video', has);
-    film.hidden = !has;
-    cover.hidden = has;
+    $('dance-couple').textContent = d.couple.split(' & ').map((n) => n.replaceAll(' ', '\u00a0')).join('\u00a0& ');
+    const [id, from] = d.video.startsWith('youtube:') ? d.video.slice(8).split('@') : [''], file = id ? '' : d.video;
+    box.classList.toggle('has-video', !!d.video);
+    film.hidden = !file;
+    tube.hidden = !id;
+    cover.hidden = !!d.video;
     film.pause();
-    if (has) { film.poster = d.video.replace(".mp4", ".jpg"); film.src = d.video; film.setAttribute('aria-label', `${name(b)} video`); } else { film.removeAttribute('src'); film.removeAttribute('poster'); film.load(); }
+    if (file) { film.poster = file.replace('.mp4', '.jpg'); film.src = file; film.setAttribute('aria-label', `${name(b)}, ${d.couple}`); } else { film.removeAttribute('src'); film.removeAttribute('poster'); film.load(); }
+    tube.replaceChildren(...(id ? [youtube(id, `${name(b)}, ${d.couple}`, from)] : []));
+    credit.hidden = !id;
+    if (id) { const a = credit.querySelector('a'); a.href = `https://www.youtube.com/shorts/${id}`; a.textContent = d.credit; }
     if (!box.open) box.showModal();
-    if (has) film.play().catch(() => {});
+    if (file) film.play().catch(() => {});
     history.replaceState(null, '', `#${d.id}`);
   }
 
@@ -107,6 +127,14 @@
   cover.addEventListener('pointerdown', (e) => { if (e.button === 0) tap(); });
   cover.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); tap(); } });
   film.addEventListener('play', stop);
+  addEventListener('message', (e) => {
+    if (e.source !== tube.firstElementChild?.contentWindow || typeof e.data !== 'string') return;
+    let m;
+    try { m = JSON.parse(e.data); } catch { return; }
+    const state = m.event === 'onStateChange' ? m.info : m.info?.playerState;
+    if (state !== 1) played = false;
+    else if (!played) { played = true; if (timer) stop(); }
+  });
   $('prev').addEventListener('click', () => show(at - 1));
   $('next').addEventListener('click', () => show(at + 1));
   $('close').addEventListener('click', () => box.close());
@@ -116,7 +144,7 @@
     if (e.key === 'ArrowLeft') show(at - 1);
     if (e.key === 'ArrowRight') show(at + 1);
   });
-  box.addEventListener('close', () => { stop(); film.pause(); history.replaceState(null, '', location.pathname); dances[at].focus(); });
+  box.addEventListener('close', () => { stop(); film.pause(); tube.replaceChildren(); history.replaceState(null, '', location.pathname); dances[at].focus(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && timer) stop(); });
 
   const linked = dances.findIndex((b) => `#${b.dataset.id}` === location.hash);
