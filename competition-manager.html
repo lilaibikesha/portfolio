@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dance Competition Manager · Aibiike Nurlanova</title>
-<meta name="description" content="An app that runs a ballroom competition from start to finish: registration, heats, scoring over several rounds, and choosing the finalists.">
+<meta name="description" content="A website that scores a ballroom final and explains why each couple placed where they did.">
 <!-- Hidden from search engines. Remove this line when you want Google to show the site. -->
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#fffdfd">
@@ -19,10 +19,14 @@
   <a class="back" href="index.html">← back</a>
   <h1>Dance Competition Manager <svg class="ic" width="28" height="28" viewBox="0 0 24 24" fill="#ffd9c7" stroke="#b4562a" stroke-width="1.300" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 20C5 15.500 3 12 3 8.900A4.500 4.500 0 0 1 12 7.500 4.500 4.500 0 0 1 21 8.900C21 12 19 15.500 12 20z"/></svg></h1>
   <p class="role">Developer</p>
+  <p class="links"><a href="https://dance-competition-manager.vercel.app" target="_blank" rel="noopener">Try it →</a><a href="https://github.com/lilaibikesha/dance-competition-manager" target="_blank" rel="noopener">Code →</a></p>
   <h2>What it is</h2>
-  <p>An app that runs a ballroom competition from start to finish: registration, heats, scoring over several rounds, and choosing the finalists.</p>
+  <p>A website that scores a ballroom final and explains why each couple placed where they did. Type in the judges' marks, or watch clips from a real professional final and judge it yourself.</p>
+  <p>I dance in competitions, and I wanted to understand how the judges' marks turn into a result.</p>
   <h2>How I built it</h2>
-  <p>Object-oriented C++ on Linux. Ranking algorithms work out the placements across rounds and judging panels, and results are saved to files.</p>
+  <p>The scoring is written in C++ and runs in the browser through WebAssembly. The pages are plain HTML, CSS and JavaScript.</p>
+  <p>Automated tests compare it with the official results of 60 real finals, and every place matches.</p>
+  <p>I used AI tools to help write the code.</p>
 </main>
 </body>
 </html>
